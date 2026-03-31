@@ -344,3 +344,79 @@ func mockPutBucketPolicy(mockAWSClient *mockaws.MockClient) {
 	mockAWSClient.EXPECT().PutBucketPolicy(gomock.Any(), gomock.Any()).Return(
 		&s3.PutBucketPolicyOutput{}, nil).AnyTimes()
 }
+
+func TestGetPartition(t *testing.T) {
+	tests := []struct {
+		name     string
+		region   string
+		expected string
+		wantErr  bool
+	}{
+		{
+			name:     "Standard AWS region - us-east-1",
+			region:   "us-east-1",
+			expected: "aws",
+			wantErr:  false,
+		},
+		{
+			name:     "Standard AWS region - us-west-2",
+			region:   "us-west-2",
+			expected: "aws",
+			wantErr:  false,
+		},
+		{
+			name:     "Standard AWS region - ap-southeast-1",
+			region:   "ap-southeast-1",
+			expected: "aws",
+			wantErr:  false,
+		},
+		{
+			name:     "US GovCloud region - us-gov-west-1",
+			region:   "us-gov-west-1",
+			expected: "aws-us-gov",
+			wantErr:  false,
+		},
+		{
+			name:     "US GovCloud region - us-gov-east-1",
+			region:   "us-gov-east-1",
+			expected: "aws-us-gov",
+			wantErr:  false,
+		},
+		{
+			name:     "China region - cn-north-1",
+			region:   "cn-north-1",
+			expected: "aws-cn",
+			wantErr:  false,
+		},
+		{
+			name:     "China region - cn-northwest-1",
+			region:   "cn-northwest-1",
+			expected: "aws-cn",
+			wantErr:  false,
+		},
+		{
+			name:     "EUSC region - eusc-de-east-1",
+			region:   "eusc-de-east-1",
+			expected: "aws-eusc",
+			wantErr:  false,
+		},
+		{
+			name:     "EUSC region - eusc-de-west-1",
+			region:   "eusc-de-west-1",
+			expected: "aws-eusc",
+			wantErr:  false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			partition, err := getPartition(tt.region)
+			if tt.wantErr {
+				assert.Error(t, err)
+			} else {
+				assert.NoError(t, err)
+				assert.Equal(t, tt.expected, partition, "getPartition(%q) should return %q, got %q", tt.region, tt.expected, partition)
+			}
+		})
+	}
+}
